@@ -1,13 +1,15 @@
 'use strict';
 
-// Checks on the files that ship: the zone list, and that nothing refers to a
-// missing file.
+// Checks on the files that ship: the zone and place lists, and that nothing
+// refers to a missing file.
 
 const { test } = require('node:test');
 const assert   = require('node:assert/strict');
 const fs       = require('node:fs');
 const path     = require('node:path');
 const { ZONES } = require('../zones.js');
+const { PLACES } = require('../places.js');
+const { cityClock, clockId } = require('../clocks.js');
 const { formatInZone } = require('../converter.js');
 
 const ROOT     = path.join(__dirname, '..');
@@ -48,12 +50,40 @@ test('manifest – asks for no access to websites', () => {
 
 test('popup – every script and stylesheet it loads exists', () => {
   const files = [...read('popup.html').matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(files.includes('popup.js') && files.includes('zones.js'));
+  assert.ok(['popup.js', 'zones.js', 'places.js', 'clocks.js'].every((file) => files.includes(file)));
   assert.deepEqual(files.filter((file) => !exists(file)), []);
 });
 
-test('popup – Zone menu starts on "Pick a zone" with "+ Clock" off', () => {
-  const html = read('popup.html');
-  assert.match(html, /<option value="" disabled selected hidden>Pick a zone<\/option>/);
-  assert.match(html, /<button id="add-zone"[^>]* disabled>/);
+test('popup – every element popup.js looks up is in popup.html', () => {
+  const ids = [...read('popup.js').matchAll(/\$\('([^']+)'\)/g)].map((m) => m[1]);
+  assert.ok(ids.length > 20);
+  assert.deepEqual(ids.filter((id) => !read('popup.html').includes(`id="${id}"`)), []);
+});
+
+test('starting color – amber in the popup and in the toolbar icon', () => {
+  assert.match(read('popup.js'), /^let accent\s+= '#ffab00';/m);
+  assert.match(read('popup.css'), /^  --accent: #ffab00;/m);
+  assert.match(read('background.js'), /DEFAULT_COLORS = \{ bg: '#000000', accent: '#ffab00' \}/);
+});
+
+test('places – every place is complete and its time zone works', () => {
+  assert.ok(PLACES.length > 3600);
+  assert.deepEqual(PLACES.filter((p) => !p.city || !p.country || !p.iana), []);
+  for (const iana of new Set(PLACES.map((p) => p.iana))) new Intl.DateTimeFormat('en-US', { timeZone: iana });
+});
+
+test('places – no clock or airport code is listed twice', () => {
+  const ids   = PLACES.map((p) => clockId(cityClock(p)));
+  const codes = PLACES.flatMap((p) => p.airports.map((a) => a.code));
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+  assert.equal(new Set(codes).size, codes.length);
+  assert.deepEqual(codes.filter((code) => !/^[A-Z0-9]{3}$/.test(code)), []);
+});
+
+test('places – has the capital of every US state and Canadian province', () => {
+  const US = 'AL Montgomery,AK Juneau,AZ Phoenix,AR Little Rock,CA Sacramento,CO Denver,CT Hartford,DE Dover,FL Tallahassee,GA Atlanta,HI Honolulu,ID Boise,IL Springfield,IN Indianapolis,IA Des Moines,KS Topeka,KY Frankfort,LA Baton Rouge,ME Augusta,MD Annapolis,MA Boston,MI Lansing,MN Saint Paul,MS Jackson,MO Jefferson City,MT Helena,NE Lincoln,NV Carson City,NH Concord,NJ Trenton,NM Santa Fe,NY Albany,NC Raleigh,ND Bismarck,OH Columbus,OK Oklahoma City,OR Salem,PA Harrisburg,RI Providence,SC Columbia,SD Pierre,TN Nashville,TX Austin,UT Salt Lake City,VT Montpelier,VA Richmond,WA Olympia,WV Charleston,WI Madison,WY Cheyenne';
+  const CA = 'AB Edmonton,BC Victoria,MB Winnipeg,NB Fredericton,NL St. John\'s,NS Halifax,ON Toronto,PE Charlottetown,QC Quebec City,SK Regina,NT Yellowknife,NU Iqaluit,YT Whitehorse';
+  const listed  = (country) => new Set(PLACES.filter((p) => p.country === country).map((p) => `${p.code} ${p.city}`));
+  assert.deepEqual(US.split(',').filter((capital) => !listed('US').has(capital)), []);
+  assert.deepEqual(CA.split(',').filter((capital) => !listed('Canada').has(capital)), []);
 });

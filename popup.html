@@ -2,46 +2,144 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <title>UTC Clock</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="epoch-row">
-    <input type="text" id="epoch">
-    <button id="copy" title="Copy to clipboard">
-      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-      </svg>
-    </button>
-  </div>
-  <div id="unit-label"></div>
-  <div class="convert-row">
-    <button id="convert">See date time (↵)</button>
-    <button id="reset" title="Reset">Reset epoch</button>
-  </div>
-  <div class="zone-row">
-    <span class="convert-label">Zone:</span>
-    <select id="tz-select">
-      <option value="" disabled selected hidden>Pick a zone</option>
-    </select>
-    <button id="add-zone" title="Add zone to clock" disabled>+ Clock</button>
-  </div>
-  <div id="utc-time"></div>
-  <div id="world-clock"></div>
-  <button id="theme-toggle" type="button">
-    Theme <span class="theme-arrow">▸</span>
-  </button>
-  <div id="grid" class="collapsed"></div>
-  <div id="tip" class="notice" hidden>
-    <span><b>New:</b> highlight any timestamp in a page and <strong>right-click</strong> to convert.</span>
-    <button id="tip-dismiss" class="notice-dismiss" type="button" title="Dismiss" aria-label="Dismiss">×</button>
-  </div>
-  <div id="review" class="notice" hidden>
-    <span>Enjoying this? <a id="review-link" href="https://chromewebstore.google.com/detail/utc-clock-epoch-converter/jooaafohejjogngjddkfnjphegfngbla/reviews" target="_blank" rel="noopener">Leave a review</a></span>
-    <button id="review-dismiss" class="notice-dismiss" type="button" title="Dismiss" aria-label="Dismiss">×</button>
-  </div>
+  <main id="main-view" class="view">
+    <header class="top">
+      <h1>UTC Clock</h1>
+      <div class="top-buttons">
+        <button id="format-toggle" class="small-btn" type="button"></button>
+        <button id="open-window" class="small-btn icon-btn" type="button" title="Open in its own window" aria-label="Open in its own window">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <path d="M15 3h6v6"></path>
+            <path d="M10 14L21 3"></path>
+          </svg>
+        </button>
+        <button id="open-settings" class="small-btn icon-btn" type="button" title="Settings" aria-label="Settings">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="card epoch-card">
+      <div class="epoch-row">
+        <div class="field epoch-field">
+          <input type="text" id="epoch" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Epoch timestamp">
+          <span id="unit-label"></span>
+        </div>
+        <button id="copy" type="button" title="Copy to clipboard" aria-label="Copy to clipboard">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="epoch-row">
+        <button id="convert" class="pill action" type="button" title="Convert (Enter)">Convert
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 5v6a4 4 0 0 1-4 4H4"></path>
+            <path d="M9 10l-5 5 5 5"></path>
+          </svg>
+        </button>
+        <button id="reset" class="pill action" type="button" disabled>Back to now</button>
+        <span id="when"></span>
+      </div>
+      <div id="utc-result" hidden>
+        <span id="utc-date"></span>
+        <span id="utc-time"></span>
+      </div>
+    </section>
+
+    <div id="search-box">
+      <div class="field search-field">
+        <input type="text" id="search" autocomplete="off" spellcheck="false" placeholder="Add a city, airport, state or time zone"
+          aria-label="Add a clock" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+        <button id="clear-search" class="bare-btn" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
+      <div id="results" class="scroller" role="listbox" aria-label="Places and time zones" hidden></div>
+    </div>
+
+    <div id="clocks" class="scroller"></div>
+
+    <div id="tip" class="card notice" hidden>
+      <span><b>New:</b> highlight any timestamp in a page and <strong>right-click</strong> to convert.</span>
+      <button id="tip-dismiss" class="bare-btn" type="button" title="Dismiss" aria-label="Dismiss">×</button>
+    </div>
+    <div id="review" class="card notice" hidden>
+      <span><b>Enjoying this?</b> <a id="review-link" href="https://chromewebstore.google.com/detail/utc-clock-epoch-converter/jooaafohejjogngjddkfnjphegfngbla/reviews" target="_blank" rel="noopener">Leave a review</a></span>
+      <button id="review-dismiss" class="bare-btn" type="button" title="Dismiss" aria-label="Dismiss">×</button>
+    </div>
+  </main>
+
+  <main id="settings-view" class="view" hidden>
+    <header class="top settings-top">
+      <button id="close-settings" class="small-btn" type="button">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Back
+      </button>
+      <h1>Settings</h1>
+    </header>
+
+    <section class="card setting setting-row">
+      <h2>Theme</h2>
+      <div class="pills">
+        <button id="theme-dark" class="pill" type="button">Dark</button>
+        <button id="theme-light" class="pill" type="button">Light</button>
+      </div>
+    </section>
+
+    <section class="card setting">
+      <div class="setting-row">
+        <div>
+          <h2>Color</h2>
+          <p>Buttons, highlights and the toolbar icon</p>
+        </div>
+        <div id="icon-preview" role="img" aria-label="Toolbar icon preview"><span>UTC</span><span id="icon-badge"></span></div>
+      </div>
+      <div id="colors"></div>
+    </section>
+
+    <section class="card setting setting-row">
+      <h2>Time format</h2>
+      <div class="pills">
+        <button id="format-12" class="pill" type="button">12-hour</button>
+        <button id="format-24" class="pill" type="button">24-hour</button>
+      </div>
+    </section>
+
+    <section class="card setting setting-row">
+      <h2>Seconds</h2>
+      <div class="pills">
+        <button id="seconds-show" class="pill" type="button">Show</button>
+        <button id="seconds-hide" class="pill" type="button">Hide</button>
+      </div>
+    </section>
+
+    <section class="card setting">
+      <div>
+        <h2>Day and evening hours</h2>
+        <p>On each clock's bar, color is day and grey is evening and night. Each place uses its own local time.</p>
+      </div>
+      <div class="hours">
+        <label>Day starts <select id="day-start"></select></label>
+        <label>Evening starts <select id="evening-start"></select></label>
+      </div>
+      <div id="hours-preview" role="img">
+        <div id="hours-bar"></div>
+        <div class="hours-scale"><span data-minute="0"></span><span data-minute="720"></span><span data-minute="0"></span></div>
+      </div>
+    </section>
+  </main>
+
   <script src="converter.js"></script>
   <script src="zones.js"></script>
+  <script src="places.js"></script>
+  <script src="clocks.js"></script>
   <script src="review.js"></script>
   <script src="tip.js"></script>
   <script src="popup.js"></script>

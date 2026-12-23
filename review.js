@@ -2,7 +2,7 @@
 
 // When to show the "Leave a review" line. Pure logic, no DOM or chrome APIs.
 //
-// - Counted actions: copy epoch, "See date time", "+ Clock".
+// - Counted actions: copy epoch, "Convert", adding a clock.
 // - Shows at 10 actions, then every 50 (50, 100, 150, ...).
 // - Once × has been clicked, shows every 100 instead (100, 200, 300, ...).
 // - From 1,000 actions on, shows every 200 either way (1000, 1200, 1400, ...).
