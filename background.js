@@ -107,9 +107,18 @@ init(); // also covers alarm wakeup (neither event fires in that case)
 
 // ── RIGHT-CLICK CONVERT ──────────────────────────────────────────────────────
 
+// Switched off for now. To turn it back on, along with its tip in the popup, add
+// "activeTab", "contextMenus" and "scripting" to the permissions in manifest.json.
+// chrome.contextMenus only exists with that permission.
+
 const CONVERT_MENU_ID = 'convert-selection';
 
-chrome.runtime.onInstalled.addListener(() => {
+if (chrome.contextMenus) {
+  chrome.runtime.onInstalled.addListener(addConvertMenu);
+  chrome.contextMenus.onClicked.addListener(convertSelection);
+}
+
+function addConvertMenu() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: CONVERT_MENU_ID,
@@ -117,7 +126,7 @@ chrome.runtime.onInstalled.addListener(() => {
       contexts: ['selection']
     });
   });
-});
+}
 
 async function showBoxIn(target, text) {
   const [{ result: loaded }] = await chrome.scripting.executeScript({
@@ -134,7 +143,7 @@ async function showBoxIn(target, text) {
   });
 }
 
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+async function convertSelection(info, tab) {
   if (info.menuItemId !== CONVERT_MENU_ID) return;
   const text = info.selectionText || '';
   await chrome.storage.local.set({ tip: { used: true } }); // ends the popup's tip, see tip.js
@@ -154,4 +163,4 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const pendingEpoch = findTimestamp(text);
   if (pendingEpoch) await chrome.storage.session.set({ pendingEpoch });
   await chrome.action.openPopup();
-});
+}

@@ -14,7 +14,9 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 // blockedFrames: frame ids Chrome refuses to run scripts in.
-function loadBackground({ blockedFrames = [], alreadyLoaded = false } = {}) {
+// converterOn: false leaves out chrome.contextMenus, as Chrome does without the
+// permission.
+function loadBackground({ blockedFrames = [], alreadyLoaded = false, converterOn = true } = {}) {
   const calls     = { menus: [], injected: [], shown: [], local: {}, session: {}, popups: 0 };
   const listeners = { installed: [], clicked: [] };
   const event     = (list) => ({ addListener: (fn) => list.push(fn) });
@@ -49,6 +51,8 @@ function loadBackground({ blockedFrames = [], alreadyLoaded = false } = {}) {
     }
   };
 
+  if (!converterOn) delete chrome.contextMenus;
+
   const context = vm.createContext({ chrome });
   context.importScripts = (...files) => files.forEach((file) => vm.runInContext(read(file), context));
   vm.runInContext(read('background.js'), context);
@@ -72,6 +76,12 @@ test('background – adds one menu item, for selected text only', () => {
   assert.deepEqual(plain(bg.calls.menus), [
     { id: 'convert-selection', title: 'Convert with UTC Clock', contexts: ['selection'] }
   ]);
+});
+
+test('background – with the converter switched off, starts up and adds no menu item', () => {
+  const bg = loadBackground({ converterOn: false });
+  bg.install();
+  assert.deepEqual(bg.calls.menus, []);
 });
 
 test('background – shows the box in the clicked frame with the selected text', async () => {

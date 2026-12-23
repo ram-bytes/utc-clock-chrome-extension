@@ -8,9 +8,8 @@ A minimal Chrome extension that displays the current UTC time in the toolbar bad
 
 - 🔢 Built-in Unix timestamp converter supporting seconds, milliseconds, microseconds, and nanoseconds
 - 🌍 Convert any timestamp to 18 timezones — result updates live every second
-- 🖱️ Select a timestamp on any page, right-click and pick **Convert with UTC Clock** to see it in UTC or another timezone, right beside the text
 - 🎨 Accent color picker to customize the badge and icon — choose from 7 presets or pick any custom color
-- 💾 Your color, clock timezones and right-click timezone are saved and restored across sessions
+- 💾 Your color and clock timezones are saved and restored across sessions
 
 ![Popup](screenshots/popup.png)
 

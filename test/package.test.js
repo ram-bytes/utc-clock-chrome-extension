@@ -43,7 +43,7 @@ test('manifest – icons are the size they claim', () => {
 test('manifest – asks for no access to websites', () => {
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.content_scripts, undefined);
-  assert.deepEqual(manifest.permissions, ['activeTab', 'alarms', 'contextMenus', 'scripting', 'storage']);
+  assert.deepEqual(manifest.permissions, ['alarms', 'storage']);
 });
 
 test('popup – every script and stylesheet it loads exists', () => {

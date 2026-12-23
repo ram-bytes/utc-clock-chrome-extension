@@ -245,11 +245,14 @@ themeToggle.addEventListener('click', () => {
 });
 
 // ── RIGHT-CLICK TIP ──────────────────────────────────────────────────────────
-// The rules for when it shows are in tip.js. background.js marks it used.
+// The rules for when it shows are in tip.js. background.js marks it used, and
+// says how to switch the converter on; while it's off, the tip never shows.
 
 const tipEl = document.getElementById('tip');
 
 function showTip(saved) {
+  if (!chrome.contextMenus) return false;
+
   const { tip, visible } = onTipOpen({ ...NEW_TIP_STATE, ...saved }, Date.now());
   if (!visible) return false;
 
