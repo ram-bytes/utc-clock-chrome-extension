@@ -227,3 +227,26 @@ themeToggle.addEventListener('click', () => {
   const collapsed = grid.classList.toggle('collapsed');
   themeToggle.classList.toggle('expanded', !collapsed);
 });
+
+// ── REVIEW LINE ──────────────────────────────────────────────────────────────
+// The rules for when it shows are in review.js.
+
+const reviewEl = document.getElementById('review');
+
+chrome.storage.local.get('review', (result) => {
+  let review = { ...NEW_REVIEW_STATE, ...result.review };
+
+  function updateReview(next) {
+    if (next !== review) chrome.storage.local.set({ review: next });
+    review = next;
+    reviewEl.hidden = !isReviewVisible(review);
+  }
+
+  updateReview(onReviewOpen(review));
+
+  [copyBtn, convertBtn, addZoneBtn].forEach((btn) => {
+    btn.addEventListener('click', () => updateReview(onReviewAction(review)));
+  });
+  document.getElementById('review-dismiss').addEventListener('click', () => updateReview(onReviewDismiss(review)));
+  document.getElementById('review-link').addEventListener('click', () => updateReview(onReviewClick(review)));
+});

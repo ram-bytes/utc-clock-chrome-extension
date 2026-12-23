@@ -261,3 +261,43 @@ body {
   opacity: 0;
   cursor: pointer;
 }
+
+#review {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #333333;
+  margin-top: 2px;
+  padding-top: 5px;
+  font-family: monospace;
+  font-size: 10px;
+  color: #aaaaaa;
+}
+
+#review[hidden] {
+  display: none;
+}
+
+#review-link {
+  color: #ffab00;
+  font-weight: bold;
+  text-underline-offset: 2px;
+}
+
+#review-link:hover {
+  color: #ffffff;
+}
+
+#review-dismiss {
+  background: none;
+  border: none;
+  color: #aaaaaa;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+#review-dismiss:hover {
+  color: #ffffff;
+}

@@ -9,4 +9,4 @@ if [ ! -x "$NODE" ]; then
 fi
 
 echo "Running tests..."
-"$NODE" --test test/converter.test.js
+"$NODE" --test test/converter.test.js test/review.test.js
