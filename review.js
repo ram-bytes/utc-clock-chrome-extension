@@ -7,6 +7,8 @@
 // - Once × has been clicked, shows every 100 instead (100, 200, 300, ...).
 // - From 1,000 actions on, shows every 200 either way (1000, 1200, 1400, ...).
 // - Each showing stays for that visit and the next one, then hides.
+// - If it comes due while the right-click tip is showing, it waits, and both of
+//   its visits come after the tip.
 // - Three × clicks, or one click on the review link, end it for good.
 
 const FIRST_AT        = 10;
@@ -18,7 +20,7 @@ const MAX_DISMISSALS  = 3;
 const VISITS          = 2; // popup opens each showing lasts, including the first
 
 // visits: popup opens the current showing has been seen in (0 = not showing)
-const NEW_REVIEW_STATE = { actions: 0, visits: 0, dismissals: 0, reviewed: false };
+const NEW_REVIEW_STATE = { actions: 0, visits: 0, waiting: false, dismissals: 0, reviewed: false };
 
 function isReviewOver(state) {
   return state.reviewed || state.dismissals >= MAX_DISMISSALS;
@@ -36,14 +38,16 @@ function isReviewDue(actions, dismissals) {
 
 function onReviewOpen(state) {
   if (!isReviewVisible(state)) return state;
+  if (state.waiting) return { ...state, waiting: false }; // this is its first visit
   return { ...state, visits: state.visits >= VISITS ? 0 : state.visits + 1 };
 }
 
-function onReviewAction(state) {
+// hidden: something else has its place in the popup right now
+function onReviewAction(state, hidden = false) {
   if (isReviewOver(state)) return state;
   const actions = state.actions + 1;
-  const visits  = isReviewDue(actions, state.dismissals) ? 1 : state.visits;
-  return { ...state, actions, visits };
+  if (!isReviewDue(actions, state.dismissals)) return { ...state, actions };
+  return { ...state, actions, visits: 1, waiting: hidden };
 }
 
 function onReviewDismiss(state) {

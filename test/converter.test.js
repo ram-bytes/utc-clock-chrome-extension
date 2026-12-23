@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert   = require('node:assert/strict');
-const { detectAndConvert, formatUTC, formatInZone } = require('../converter.js');
+const { detectAndConvert, findTimestamp, formatUTC, formatInZone } = require('../converter.js');
 
 // Fixed UTC timestamp: 2024-01-15 12:00:00 UTC (mid-winter, DST inactive everywhere)
 const UTC_DATE = new Date('2024-01-15T12:00:00.000Z');
@@ -86,3 +86,32 @@ test('detectAndConvert – microseconds (16 digits)', () => {
 test('detectAndConvert – nanoseconds (19 digits)', () => {
   assert.deepEqual(detectAndConvert('1705320000000000000'), { unit: 'nanoseconds', ms: 1705320000000 });
 });
+
+// ── findTimestamp ─────────────────────────────────────────────────────────────
+
+const FIND_CASES = [
+  ['1705320000',                     '1705320000'],
+  ['  1705320000000\n',              '1705320000000'],
+  ['"created_at": 1705320000,',      '1705320000'],
+  ['ts=1705320000&id=7',             '1705320000'],
+  ['1705320000.123456',              '1705320000'],
+  ['app-1705320000.log',             '1705320000'],
+  ['1,705,320,000',                  '1705320000'],
+  ['1705320000,200',                 '1705320000'],
+  ['1705320000 to 1705406400',       '1705320000'],
+  ['1705320000000000000',            '1705320000000000000'],
+  ['hello world',                    null],
+  ['404',                            null],
+  ['-1705320000',                    null],
+  ['0.1705320000',                   null],
+  ['a1705320000b',                   null],
+  ['17053200000000000000',           null],
+  ['2024-01-15T12:00:00Z',           null],
+  ['',                               null],
+];
+
+for (const [text, expected] of FIND_CASES) {
+  test(`findTimestamp – ${JSON.stringify(text)} → ${expected}`, () => {
+    assert.equal(findTimestamp(text), expected);
+  });
+}

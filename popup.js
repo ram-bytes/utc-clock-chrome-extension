@@ -12,6 +12,10 @@ const convertBtn   = document.getElementById('convert');
 const resetBtn     = document.getElementById('reset');
 const addZoneBtn   = document.getElementById('add-zone');
 
+// The menu starts on "Pick a zone", with "+ Clock" off until one is picked.
+ZONES.forEach(({ abbr, iana }) => tzSelect.add(new Option(abbr, iana)));
+tzSelect.addEventListener('change', () => { addZoneBtn.disabled = false; });
+
 let paused       = false;
 let valueOnFocus = '';
 
@@ -99,8 +103,9 @@ copyBtn.addEventListener('click', () => {
 
 let valueToConvert = '';
 convertBtn.addEventListener('mousedown', () => { valueToConvert = epochInput.value; });
-convertBtn.addEventListener('click', () => {
-  const valStr = valueToConvert;
+convertBtn.addEventListener('click', () => showEpoch(valueToConvert));
+
+function showEpoch(valStr) {
   if (!/^\d+$/.test(valStr)) return;
 
   const { unit, ms } = detectAndConvert(valStr);
@@ -113,7 +118,7 @@ convertBtn.addEventListener('click', () => {
     unitLabel.textContent = `Assumed: ${unit}`;
     renderClock(date);
   }
-});
+}
 
 epochInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
@@ -217,7 +222,18 @@ chrome.storage.local.get(['colorPair', 'worldZones'], (result) => {
   zones = Array.isArray(result.worldZones) ? result.worldZones : [];
   renderRows();
   updateTime();
+  showPendingEpoch();
 });
+
+// A timestamp right-clicked on a page where the on-page box can't be shown
+// (see background.js) is converted here instead.
+async function showPendingEpoch() {
+  const { pendingEpoch } = await chrome.storage.session.get('pendingEpoch');
+  if (!pendingEpoch) return;
+  chrome.storage.session.remove('pendingEpoch');
+  epochInput.value = pendingEpoch;
+  showEpoch(pendingEpoch);
+}
 
 // ── THEME TOGGLE ─────────────────────────────────────────────────────────────
 
@@ -228,24 +244,44 @@ themeToggle.addEventListener('click', () => {
   themeToggle.classList.toggle('expanded', !collapsed);
 });
 
+// ── RIGHT-CLICK TIP ──────────────────────────────────────────────────────────
+// The rules for when it shows are in tip.js. background.js marks it used.
+
+const tipEl = document.getElementById('tip');
+
+function showTip(saved) {
+  const { tip, visible } = onTipOpen({ ...NEW_TIP_STATE, ...saved }, Date.now());
+  if (!visible) return false;
+
+  chrome.storage.local.set({ tip });
+  tipEl.hidden = false;
+  document.getElementById('tip-dismiss').addEventListener('click', () => {
+    chrome.storage.local.set({ tip: endTipShowing(tip, Date.now()) });
+    tipEl.hidden = true;
+  });
+  return true;
+}
+
 // ── REVIEW LINE ──────────────────────────────────────────────────────────────
-// The rules for when it shows are in review.js.
+// The rules for when it shows are in review.js. It waits for a later visit while
+// the tip is showing, so there's never more than one line.
 
 const reviewEl = document.getElementById('review');
 
-chrome.storage.local.get('review', (result) => {
+chrome.storage.local.get(['review', 'tip'], (result) => {
+  const tipShown = showTip(result.tip);
   let review = { ...NEW_REVIEW_STATE, ...result.review };
 
   function updateReview(next) {
     if (next !== review) chrome.storage.local.set({ review: next });
     review = next;
-    reviewEl.hidden = !isReviewVisible(review);
+    reviewEl.hidden = tipShown || !isReviewVisible(review);
   }
 
-  updateReview(onReviewOpen(review));
+  updateReview(tipShown ? review : onReviewOpen(review));
 
   [copyBtn, convertBtn, addZoneBtn].forEach((btn) => {
-    btn.addEventListener('click', () => updateReview(onReviewAction(review)));
+    btn.addEventListener('click', () => updateReview(onReviewAction(review, tipShown)));
   });
   document.getElementById('review-dismiss').addEventListener('click', () => updateReview(onReviewDismiss(review)));
   document.getElementById('review-link').addEventListener('click', () => updateReview(onReviewClick(review)));

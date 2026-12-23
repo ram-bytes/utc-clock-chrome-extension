@@ -8,6 +8,15 @@ function detectAndConvert(valStr) {
   return            { unit: 'nanoseconds',   ms: Number(valStr.slice(0, -6)) };
 }
 
+// Finds the first Unix timestamp in selected text, e.g. `"ts": 1705320000,`.
+// Returns its digits, or null. Needs 9+ digits so that ordinary numbers aren't
+// read as dates in 1970, and skips negatives and digits inside IDs like a1b2.
+function findTimestamp(text) {
+  const plain = text.replace(/\b\d{1,3}(?:,\d{3}){2,}\b/g, (n) => n.replace(/,/g, ''));
+  const match = plain.match(/(?<![A-Za-z0-9.])(?<!(?:^|[^A-Za-z0-9])-)\d{9,19}(?![A-Za-z0-9])/);
+  return match ? match[0] : null;
+}
+
 function formatUTC(date) {
   const wd = date.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' });
   return `UTC: ${date.toISOString().replace('T', ' ').substring(0, 19)} (${wd})`;
@@ -25,4 +34,4 @@ function formatInZone(date, ianaZone, abbr) {
   return `${abbr}: ${formatted} (${wd})`;
 }
 
-if (typeof module !== 'undefined') module.exports = { detectAndConvert, formatUTC, formatInZone };
+if (typeof module !== 'undefined') module.exports = { detectAndConvert, findTimestamp, formatUTC, formatInZone };

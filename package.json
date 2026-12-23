@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "scripts": {
     "prepare": "git config core.hooksPath hooks",
-    "test": "node --test test/converter.test.js test/review.test.js"
+    "test": "node --test test/converter.test.js test/review.test.js test/tip.test.js test/background.test.js test/package.test.js"
   }
 }

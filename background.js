@@ -1,5 +1,7 @@
 'use strict';
 
+importScripts('converter.js');
+
 const DEFAULT_COLORS = { bg: '#000000', accent: '#ffab00' };
 let currentColors = { ...DEFAULT_COLORS };
 
@@ -102,3 +104,54 @@ function init() {
 chrome.runtime.onInstalled.addListener(init);
 chrome.runtime.onStartup.addListener(init);
 init(); // also covers alarm wakeup (neither event fires in that case)
+
+// ── RIGHT-CLICK CONVERT ──────────────────────────────────────────────────────
+
+const CONVERT_MENU_ID = 'convert-selection';
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: CONVERT_MENU_ID,
+      title: 'Convert with UTC Clock',
+      contexts: ['selection']
+    });
+  });
+});
+
+async function showBoxIn(target, text) {
+  const [{ result: loaded }] = await chrome.scripting.executeScript({
+    target,
+    func: () => typeof showTimestampBox === 'function'
+  });
+  if (!loaded) {
+    await chrome.scripting.executeScript({ target, files: ['converter.js', 'zones.js', 'box.js'] });
+  }
+  await chrome.scripting.executeScript({
+    target,
+    func: (selected) => showTimestampBox(selected),
+    args: [text]
+  });
+}
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId !== CONVERT_MENU_ID) return;
+  const text = info.selectionText || '';
+  await chrome.storage.local.set({ tip: { used: true } }); // ends the popup's tip, see tip.js
+
+  // The clicked frame first. If that's an embedded page from another site we
+  // have no access to it, so use the top of the main page instead.
+  for (const frameId of new Set([info.frameId ?? 0, 0])) {
+    try {
+      await showBoxIn({ tabId: tab.id, frameIds: [frameId] }, text);
+      return;
+    } catch {
+      // No access to this frame; try the next option.
+    }
+  }
+
+  // Chrome blocks extensions on some pages (e.g. the Web Store): use the popup.
+  const pendingEpoch = findTimestamp(text);
+  if (pendingEpoch) await chrome.storage.session.set({ pendingEpoch });
+  await chrome.action.openPopup();
+});

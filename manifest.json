@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
   "name": "UTC Clock & Epoch Converter",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Show UTC time in your toolbar, convert Unix timestamps, and track multiple timezones at a glance.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "UTC Clock & Epoch Converter"
@@ -10,5 +15,5 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["alarms", "storage"]
+  "permissions": ["activeTab", "alarms", "contextMenus", "scripting", "storage"]
 }

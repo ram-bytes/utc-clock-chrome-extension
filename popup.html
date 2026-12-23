@@ -22,26 +22,9 @@
   <div class="zone-row">
     <span class="convert-label">Zone:</span>
     <select id="tz-select">
-      <option value="Australia/Sydney">AEST</option>
-      <option value="Europe/London">BST</option>
-      <option value="America/Chicago">CDT</option>
-      <option value="Europe/Paris">CEST</option>
-      <option value="Europe/Paris">CET</option>
-      <option value="Asia/Shanghai">China ST</option>
-      <option value="America/Chicago">CST</option>
-      <option value="America/New_York">EDT</option>
-      <option value="America/New_York">EST</option>
-      <option value="Asia/Kolkata">IST</option>
-      <option value="Asia/Tokyo">JST</option>
-      <option value="Asia/Seoul">KST</option>
-      <option value="America/Denver">MDT</option>
-      <option value="Europe/Moscow">MSK</option>
-      <option value="America/Denver">MST</option>
-      <option value="America/Los_Angeles">PDT</option>
-      <option value="America/Los_Angeles" selected>PST</option>
-      <option value="Asia/Singapore">SGT</option>
+      <option value="" disabled selected hidden>Pick a zone</option>
     </select>
-    <button id="add-zone" title="Add zone to clock">+ Clock</button>
+    <button id="add-zone" title="Add zone to clock" disabled>+ Clock</button>
   </div>
   <div id="utc-time"></div>
   <div id="world-clock"></div>
@@ -49,12 +32,18 @@
     Theme <span class="theme-arrow">▸</span>
   </button>
   <div id="grid" class="collapsed"></div>
-  <div id="review" hidden>
+  <div id="tip" class="notice" hidden>
+    <span><b>New:</b> highlight any timestamp in a page and <strong>right-click</strong> to convert.</span>
+    <button id="tip-dismiss" class="notice-dismiss" type="button" title="Dismiss" aria-label="Dismiss">×</button>
+  </div>
+  <div id="review" class="notice" hidden>
     <span>Enjoying this? <a id="review-link" href="https://chromewebstore.google.com/detail/utc-clock-epoch-converter/jooaafohejjogngjddkfnjphegfngbla/reviews" target="_blank" rel="noopener">Leave a review</a></span>
-    <button id="review-dismiss" type="button" title="Dismiss" aria-label="Dismiss">×</button>
+    <button id="review-dismiss" class="notice-dismiss" type="button" title="Dismiss" aria-label="Dismiss">×</button>
   </div>
   <script src="converter.js"></script>
+  <script src="zones.js"></script>
   <script src="review.js"></script>
+  <script src="tip.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

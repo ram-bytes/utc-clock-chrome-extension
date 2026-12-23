@@ -60,6 +60,16 @@ test('review – each showing stays for the next visit, then hides', () => {
   assert.equal(isReviewVisible(s), false);
 });
 
+test('review – due while hidden by the tip: still gets two visits afterwards', () => {
+  let s = act(NEW_REVIEW_STATE, 9);
+  s = onReviewOpen(onReviewAction(s, true));
+  assert.equal(isReviewVisible(s), true);
+  s = onReviewOpen(s);
+  assert.equal(isReviewVisible(s), true);
+  s = onReviewOpen(s);
+  assert.equal(isReviewVisible(s), false);
+});
+
 test('review – opening the popup is not an action', () => {
   let s = act(NEW_REVIEW_STATE, 9);
   for (let i = 0; i < 5; i++) s = onReviewOpen(s);

@@ -72,7 +72,12 @@ body {
   white-space: nowrap;
 }
 
-#add-zone:hover {
+#add-zone:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#add-zone:hover:enabled {
   background: #333333;
   color: #ffffff;
 }
@@ -262,7 +267,7 @@ body {
   cursor: pointer;
 }
 
-#review {
+.notice {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -274,8 +279,16 @@ body {
   color: #aaaaaa;
 }
 
-#review[hidden] {
+.notice[hidden] {
   display: none;
+}
+
+.notice b {
+  color: #ffab00;
+}
+
+.notice strong {
+  color: #dddddd;
 }
 
 #review-link {
@@ -288,7 +301,7 @@ body {
   color: #ffffff;
 }
 
-#review-dismiss {
+.notice-dismiss {
   background: none;
   border: none;
   color: #aaaaaa;
@@ -298,6 +311,6 @@ body {
   padding: 0 2px;
 }
 
-#review-dismiss:hover {
+.notice-dismiss:hover {
   color: #ffffff;
 }
